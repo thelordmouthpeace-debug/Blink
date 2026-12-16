@@ -216,8 +216,9 @@ export function createGame(options: NewGameOptions = {}): GameState {
     const active = options.presetActive ?? state.drawPile.pop() ?? 0;
     state.activeCard = active;
     state.calledShape = null;
-    state.discard = state.discard.length ? state.discard : [active];
-    if (!state.discard.includes(active)) state.discard.push(active);
+    // Face-up discard invariant: the active card is always the last element.
+    state.discard = state.discard.filter((id) => id !== active);
+    state.discard.push(active);
     state.turn = options.presetTurn ?? 0;
     state.startPlayer = state.turn;
     return state;
@@ -299,16 +300,21 @@ export function demandedShape(state: GameState): Shape | null {
   return kind;
 }
 
+/** Card number that answers (or starts) a Pick Two / Pick Three stack. */
+export function stackNumber(type: 2 | 3): number {
+  return type === 2 ? 2 : 5;
+}
+
 /** The number a player must match right now, if any. */
 export function demandedNumber(state: GameState): number | null {
-  if (state.drawStack > 0) return state.drawStackType;
+  if (state.drawStack > 0) return stackNumber(state.drawStackType ?? 2);
   if (state.gojeNumber !== null) return state.gojeNumber;
   const kind = CARD_KIND[state.activeCard];
   return kind === 'whot' ? null : CARD_NUMBER[state.activeCard];
 }
 
 export function canPlayCard(state: GameState, cardId: number): boolean {
-  if (state.drawStack > 0) return CARD_NUMBER[cardId] === state.drawStackType;
+  if (state.drawStack > 0) return CARD_NUMBER[cardId] === stackNumber(state.drawStackType ?? 2);
   if (state.gojeNumber !== null) {
     return CARD_NUMBER[cardId] === state.gojeNumber || CARD_KIND[cardId] === 'whot';
   }
@@ -519,7 +525,7 @@ export function applyDrawInPlace(state: GameState, player: number): boolean {
     const owed = state.drawStack;
     pushSignal(state, player, 'pickStack', {
       stackType,
-      forced: !hasMatchingNumber(state.players[player].hand, stackType),
+      forced: !hasMatchingNumber(state.players[player].hand, stackNumber(stackType)),
     });
     const drawn = drawCardsToHand(state, player, owed);
     state.drawStack = 0;

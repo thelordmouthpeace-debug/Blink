@@ -14,7 +14,7 @@
  */
 
 import { CARD_KIND, CARD_NUMBER, SHAPES, cardPoints } from '../game/cards';
-import { canPlayCard, type GameState } from '../game/rules';
+import { canPlayCard, stackNumber, type GameState } from '../game/rules';
 
 export const MATE = 100000;
 
@@ -151,7 +151,7 @@ export function evaluate(state: GameState, me: number, w: EvalWeights = EVAL_WEI
     if (state.drawStack > 0) {
       let canDefend = false;
       for (const c of my) {
-        if (CARD_NUMBER[c] === state.drawStackType) {
+        if (CARD_NUMBER[c] === stackNumber(state.drawStackType ?? 2)) {
           canDefend = true;
           break;
         }
@@ -178,7 +178,7 @@ export function evaluate(state: GameState, me: number, w: EvalWeights = EVAL_WEI
     if (state.drawStack > 0) {
       let canDefend = false;
       for (const c of oh) {
-        if (CARD_NUMBER[c] === state.drawStackType) {
+        if (CARD_NUMBER[c] === stackNumber(state.drawStackType ?? 2)) {
           canDefend = true;
           break;
         }

@@ -274,7 +274,7 @@ export default function App() {
     if (game.drawStack > 0 && game.drawStackType) {
       const nm = game.drawStackType === 2 ? 'Pick Two' : 'Pick Three';
       return {
-        text: `${nm} ×${game.drawStack} — answer with a ${game.drawStackType}, or pick ${game.drawStack} from the market.`,
+        text: `${nm} ×${game.drawStack} — answer with a ${game.drawStackType === 2 ? 2 : 5}, or pick ${game.drawStack} from the market.`,
         tone: 'penalty',
       };
     }

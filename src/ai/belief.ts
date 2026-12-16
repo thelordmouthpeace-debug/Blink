@@ -12,7 +12,7 @@
  */
 
 import { CARD_KIND, CARD_NUMBER, DECK_SIZE, SHAPES, type Shape } from '../game/cards';
-import type { Observation, Signal } from '../game/rules';
+import { stackNumber, type Observation, type Signal } from '../game/rules';
 import type { Rng } from './random';
 
 type ShapeCounts = Record<Shape, number>;
@@ -49,7 +49,7 @@ export interface Belief {
 
 /** Can this card be played right now, given only public information? */
 export function playableFromObservation(obs: Observation, cardId: number): boolean {
-  if (obs.drawStack > 0) return CARD_NUMBER[cardId] === obs.drawStackType;
+  if (obs.drawStack > 0) return CARD_NUMBER[cardId] === stackNumber(obs.drawStackType ?? 2);
   if (obs.gojeNumber !== null) {
     return CARD_NUMBER[cardId] === obs.gojeNumber || CARD_KIND[cardId] === 'whot';
   }
@@ -64,7 +64,7 @@ export function playableFromObservation(obs: Observation, cardId: number): boole
 export function matchesExcludedSignal(signal: Signal, cardId: number): boolean {
   const kind = CARD_KIND[cardId];
   const num = CARD_NUMBER[cardId];
-  if (signal.reason === 'pickStack') return num === signal.stackType;
+  if (signal.reason === 'pickStack') return num === stackNumber(signal.stackType ?? 2);
   if (signal.reason === 'goje') return num === signal.gojeNumber || kind === 'whot';
   // 'noMatch': legal cards were shape-match OR number-match OR Whot
   return kind === 'whot' || (signal.shape !== null && kind === signal.shape) || (signal.number !== null && num === signal.number);
@@ -145,7 +145,10 @@ export function buildBelief(obs: Observation): Belief {
       if (d < 0.5) {
         if (s.reason === 'noMatch' && s.shape) failedShapes[s.shape] = (failedShapes[s.shape] ?? 0) + 1;
         if (s.reason === 'noMatch' && s.number) failedNumbers[String(s.number)] = (failedNumbers[String(s.number)] ?? 0) + 1;
-        if (s.reason === 'pickStack' && s.stackType) failedNumbers[String(s.stackType)] = (failedNumbers[String(s.stackType)] ?? 0) + 1;
+        if (s.reason === 'pickStack' && s.stackType) {
+          const failureNumber = String(stackNumber(s.stackType));
+          failedNumbers[failureNumber] = (failedNumbers[failureNumber] ?? 0) + 1;
+        }
         if (s.reason === 'goje' && s.gojeNumber) failedNumbers[String(s.gojeNumber)] = (failedNumbers[String(s.gojeNumber)] ?? 0) + 1;
       }
     }

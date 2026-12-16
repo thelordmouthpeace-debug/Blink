@@ -11,7 +11,7 @@
  */
 
 import { CARD_KIND, CARD_NUMBER, SHAPE_LABEL, cardName, type Shape } from '../game/cards';
-import type { Move, Observation } from '../game/rules';
+import { stackNumber, type Move, type Observation } from '../game/rules';
 import { buildBelief, type Belief } from './belief';
 import { Rng, hashObservation } from './random';
 import { moveLabel, runSearch, type SearchCandidate, type SearchLimits, type SearchOutcome } from './search';
@@ -256,7 +256,7 @@ function buildExplain(
   if (move.type === 'draw') {
     main = 'No legal card in hand — BLINK AI must pick from the market.';
     if (obs.drawStack > 0) {
-      main = `No ${obs.drawStackType} to answer the stack — picking ${obs.drawStack} card(s) from the market.`;
+      main = `No ${stackNumber(obs.drawStackType ?? 2)} to answer the stack — picking ${obs.drawStack} card(s) from the market.`;
     } else if (obs.gojeNumber !== null) {
       main = `No ${obs.gojeNumber} and no Whot to answer the Goje — picking from the market.`;
     }
