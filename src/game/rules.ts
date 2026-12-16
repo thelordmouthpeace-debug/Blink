@@ -636,18 +636,26 @@ export interface Observation {
   drawStack: number;
   drawStackType: 2 | 3 | null;
   drawPileCount: number;
-  /** Face-up discard pile (public information). */
+  /** Face-up discard pile (public information); last element is the active card. */
   discard: number[];
-  /** Public history of plays: cardId counts as seen cards. */
+  /** Public signals: forced draws and the circumstances around them. */
   signals: Signal[];
-  playedCards: number[];
+  /** Public play log. Draw records contain counts only, never card identities. */
+  plays: PlayRecord[];
+  turnSeq: number;
+  phase: 'playing' | 'checkUp' | 'ended';
+  checkUpFor: number | null;
+  winner: number | null;
 }
 
+/**
+ * Build the public observation for `viewer`.
+ *
+ * SECURITY / FAIRNESS CONTRACT: the observation contains NO hidden information:
+ * only the viewer's own hand, face-up cards, public counts and public history.
+ * Opponent hands and the draw-pile order are deliberately omitted.
+ */
 export function observe(state: GameState, viewer: number): Observation {
-  const playedCards: number[] = [];
-  for (const rec of state.plays) {
-    if (rec.kind === 'play' && rec.cardId !== undefined) playedCards.push(rec.cardId);
-  }
   return {
     rules: { ...state.rules },
     me: viewer,
@@ -664,6 +672,10 @@ export function observe(state: GameState, viewer: number): Observation {
     drawPileCount: state.drawPile.length,
     discard: [...state.discard],
     signals: state.signals.map((s) => ({ ...s })),
-    playedCards,
+    plays: state.plays.map((p) => ({ ...p })),
+    turnSeq: state.turnSeq,
+    phase: state.phase,
+    checkUpFor: state.checkUpFor,
+    winner: state.winner,
   };
 }
