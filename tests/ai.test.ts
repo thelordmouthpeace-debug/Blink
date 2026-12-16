@@ -190,7 +190,9 @@ describe('BLINK AI — configuration and fairness', () => {
       const a = decideMove(obsA, { difficulty });
       const b = decideMove(obsB, { difficulty });
       expect(b.move).toEqual(a.move);
-      expect(b.score).toBe(a.score);
+      expect(b.moveLabel).toBe(a.moveLabel);
+      expect(b.confidence).toBe(a.confidence);
+      expect(b.candidates.map((c) => c.score)).toEqual(a.candidates.map((c) => c.score));
     }
   });
 });
@@ -227,7 +229,7 @@ describe('BLINK AI — full-game legality', () => {
       { seats: ['PROFESSIONAL', 'MEDIUM'], seed: 404, reps: 2 },
       { seats: ['RANDOM', 'EASY', 'MEDIUM', 'PROFESSIONAL'], seed: 505, reps: 2 },
       { seats: ['PROFESSIONAL', 'RANDOM', 'EASY'], seed: 606, reps: 2 },
-      { seats: ['EASY', 'EASY', 'EASY', 'EASY', 'RANDOM'].slice(0, 4), seed: 707, reps: 2 },
+      { seats: ['EASY', 'EASY', 'EASY', 'EASY'], seed: 707, reps: 2 },
     ];
 
     for (const { seats, seed, reps } of scenarios) {
