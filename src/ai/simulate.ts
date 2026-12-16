@@ -3,7 +3,7 @@
  * The AI search operates ONLY on these determinizations.
  */
 
-import type { GameState, Observation, PlayerState } from '../game/rules';
+import { legalPlays, type GameState, type Move, type Observation, type PlayerState } from '../game/rules';
 import type { Determinization } from './belief';
 
 export function buildStateFromObservation(obs: Observation, det: Determinization): GameState {
@@ -45,4 +45,14 @@ export function publicStateFor(obs: Observation): GameState {
   const hands: number[][] = obs.handCounts.map(() => []);
   hands[obs.me] = [...obs.myHand];
   return buildStateFromObservation(obs, { hands, drawPile: [] });
+}
+
+/**
+ * All legal decisions available to the AI right now, derived from public information only.
+ * Whot cards are expanded into one move per shape call; Goje variants are included.
+ */
+export function legalMovesFromObservation(obs: Observation): Move[] {
+  if (obs.phase !== 'playing' || obs.turn !== obs.me) return [];
+  const state = publicStateFor(obs);
+  return legalPlays(state, obs.me);
 }
