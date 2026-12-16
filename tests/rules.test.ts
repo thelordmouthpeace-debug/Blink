@@ -173,14 +173,14 @@ describe('special cards', () => {
   it('Suspension (8) skips the next player', () => {
     const game = table(
       [
-        [C('square', 8), C('square', 11)],
+        [C('circle', 8), C('circle', 11)],
         [C('circle', 7), C('triangle', 7)],
       ],
-      C('square', 3),
+      C('circle', 3),
     );
-    accept(game, { type: 'play', cardId: C('square', 8) });
+    accept(game, { type: 'play', cardId: C('circle', 8) });
     expect(game.turn).toBe(0);
-    expect(legalPlays(game, 0)).toEqual([{ type: 'play', cardId: C('square', 11) }]);
+    expect(legalPlays(game, 0)).toEqual([{ type: 'play', cardId: C('circle', 11) }]);
     expect(legalPlays(game, 1)).toHaveLength(0);
   });
 

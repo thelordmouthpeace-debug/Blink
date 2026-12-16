@@ -209,13 +209,11 @@ describe('WHOT rules smoke', () => {
       presetDrawPile: [],
     });
     const moves = legalPlays(game, 0);
-    expect(moves).toEqual(
-      expect.arrayContaining([
-        { type: 'play', cardId: C('circle', 2) },
-        { type: 'play', cardId: C('cross', 13) },
-        { type: 'play', cardId: C('cross', 13), goje: true },
-      ]),
-    );
+    expect(moves).toEqual([
+      { type: 'play', cardId: C('cross', 13) },
+      { type: 'play', cardId: C('cross', 13), goje: true },
+    ]);
+    expect(moves.some((m) => m.type === 'play' && m.cardId === C('circle', 2))).toBe(false);
     expect(moves.some((m) => m.type === 'play' && m.cardId === C('triangle', 10))).toBe(false);
   });
 });
