@@ -231,7 +231,7 @@ export function runSearch(obs: Observation, belief: Belief, limits: SearchLimits
   });
 
   // In an endgame where a determinization revealed a forced win, prefer the
-  // move that wins in the most worlds (guards against alpha-beta平均值 distortion).
+  // move that wins in the most worlds (guards against alpha-beta averaging distortion).
   if (endgame) {
     const anyWinning = candidates.some((c) => c.winRate > 0 && c.visits > 0);
     if (anyWinning) {
