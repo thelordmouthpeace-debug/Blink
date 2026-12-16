@@ -397,7 +397,7 @@ export default function App() {
                   <CardView cardId={game.activeCard} />
                   {activeKind === 'whot' && game.calledShape && (
                     <span className="discard-call">
-                      <ShapeIcon shape={game.calledShape} size={12} />
+                      <ShapeIcon kind={game.calledShape} size={12} />
                       {SHAPE_LABEL[game.calledShape]}
                     </span>
                   )}
