@@ -57,6 +57,7 @@ export interface SearchOutcome {
 export function moveLabel(move: Move): string {
   if (move.type === 'draw') return 'Pick from market';
   if (move.type === 'checkUp') return 'Check Up!';
+  if (move.type === 'missCheckUp') return 'Miss Check Up';
   const c = move.cardId;
   const num = CARD_NUMBER[c];
   const kind = CARD_KIND[c];
@@ -76,7 +77,7 @@ export function moveLabel(move: Move): string {
  * alpha-beta prunes aggressively. Never used to choose the final move.
  */
 function orderScore(state: GameState, move: Move): number {
-  if (move.type === 'draw') return -1;
+  if (move.type === 'draw' || move.type === 'missCheckUp') return -1;
   if (move.type === 'checkUp') return 5000;
   const c = move.cardId;
   const num = CARD_NUMBER[c];

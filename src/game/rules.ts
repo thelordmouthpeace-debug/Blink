@@ -21,7 +21,6 @@ import {
   CARD_KIND,
   CARD_NUMBER,
   DECK_SIZE,
-  RAW_SPECIAL,
   SHAPES,
   isPlainNumberCard,
   specialForNumber,
